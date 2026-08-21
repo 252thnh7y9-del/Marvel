@@ -48,11 +48,18 @@ python3 -m http.server 8000
 Add or edit entries in `data.js`. Each movie takes:
 
 ```js
-{ title: "Movie Title", year: 2026, rating: 7.4, imdb: "tt1234567" }
+{ title: "Title", year: 2026, rating: 7.4, imdb: "tt1234567", type: "film" }
 ```
 
-Use `rating: null` and `search: "Movie Title"` for unreleased films — those
-render as "Not yet rated" and link to an IMDb search instead of a title page.
+`type` is one of `film`, `series`, `animated`, `special`, `short`.
+
+Use `rating: null` with `upcoming: true` for unreleased titles — they render as
+"Not yet released". A released title with `rating: null` simply shows no rating
+chip. Use `search: "Title"` instead of `imdb` when there is no confirmed title
+id; it links to an IMDb search.
+
+Where two entries share one IMDb id — two seasons of the same show — give each a
+distinct `key`, since that is what the saved-progress state is keyed on.
 
 IMDb ratings are a point-in-time snapshot and drift over time; the IMDb links
 are always the live number.

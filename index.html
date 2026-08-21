@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MCU Watchlist — The Official Marvel Movie Checklist</title>
-<meta name="description" content="Check off every Marvel Cinematic Universe movie in release order, organized by phase. Your progress saves automatically.">
+<meta name="description" content="Check off every Marvel Cinematic Universe film, series, special and short in release order, organized by phase. Your progress saves automatically.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Bebas+Neue&family=Archivo+Black&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
@@ -23,13 +23,13 @@
       <span class="logo-marvel">MARVEL</span>
       <span class="logo-sub">WATCHLIST</span>
     </h1>
-    <p class="blurb">Every movie in the Cinematic Universe — in order, by phase.<br>
+    <p class="blurb">Every film, series, special and short in the Cinematic Universe — in order, by phase.<br>
       <em>Check 'em off, True Believer. We'll remember for you.</em></p>
 
     <div class="scoreboard panel">
       <div class="score-main">
         <div class="score-num"><span id="watched-count">0</span><span class="score-slash">/</span><span id="total-count">0</span></div>
-        <div class="score-label">Movies Watched</div>
+        <div class="score-label">Titles Watched</div>
       </div>
       <div class="score-bar-wrap">
         <div class="meter" role="progressbar" aria-labelledby="meter-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter">
@@ -43,11 +43,15 @@
       </div>
     </div>
 
-    <nav class="filters" aria-label="Filter movies">
+    <p class="legend" id="legend" aria-label="What the icons mean"></p>
+
+    <nav class="filters" aria-label="Filter titles">
       <span class="filters-label">Show:</span>
       <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">All</button>
       <button type="button" class="chip" data-filter="unwatched" aria-pressed="false">Unwatched</button>
       <button type="button" class="chip" data-filter="watched" aria-pressed="false">Watched</button>
+      <button type="button" class="chip" data-filter="films" aria-pressed="false">Films only</button>
+      <button type="button" class="chip" data-filter="tv" aria-pressed="false">TV &amp; shorts</button>
     </nav>
   </div>
 </header>

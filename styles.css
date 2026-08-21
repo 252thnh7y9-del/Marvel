@@ -17,6 +17,13 @@
   --green: #12a150;
   --cream: #fffdf6;
 
+  /* one accent per release type, used by the badge and the card's edge stripe */
+  --t-film: #e62429;
+  --t-series: #1b4ff0;
+  --t-animated: #6d2fd6;
+  --t-special: #ff7a00;
+  --t-short: #10100f;
+
   --outline: 3px;
   --pop: 6px 6px 0 var(--ink);
   --pop-sm: 4px 4px 0 var(--ink);
@@ -471,11 +478,17 @@ body {
 .movie-body { min-width: 0; }
 
 .movie-index {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
   font-family: var(--font-tall);
-  font-size: 0.78rem;
-  letter-spacing: 0.18em;
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
   color: var(--red-dark);
 }
+
+.movie-num { color: var(--red-dark); }
 
 .movie-title {
   margin: 1px 0 6px;
@@ -594,10 +607,23 @@ body {
   border: var(--outline) solid var(--ink);
   box-shadow: var(--pop);
   padding: 12px 22px 9px;
-  transition: transform 0.3s cubic-bezier(.2,1.4,.4,1);
+  /* Hidden outright when idle: an empty toast collapses so far that a purely
+     transform-based offset leaves a sliver of it pinned to the viewport. */
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.3s cubic-bezier(.2,1.4,.4,1),
+              opacity 0.2s ease,
+              visibility 0s linear 0.3s;
 }
 
-.toast.is-up { transform: translate(-50%, 0) rotate(-1deg); }
+.toast.is-up {
+  transform: translate(-50%, 0) rotate(-1deg);
+  opacity: 1;
+  visibility: visible;
+  transition: transform 0.3s cubic-bezier(.2,1.4,.4,1),
+              opacity 0.2s ease,
+              visibility 0s linear 0s;
+}
 
 /* ---------- footer ---------- */
 
@@ -623,6 +649,56 @@ body {
 }
 
 .fine-print { font-size: 0.8rem; opacity: 0.65; margin-top: 16px; }
+
+/* ---------- type badges + legend ---------- */
+
+.type-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  flex: none;
+  border: 2px solid var(--ink);
+  background: var(--type-accent, var(--ink));
+  color: var(--cream);
+  vertical-align: -4px;
+}
+
+.type-badge svg { width: 15px; height: 15px; display: block; }
+
+.movie[data-type="film"],     .legend-item[data-type="film"]     { --type-accent: var(--t-film); }
+.movie[data-type="series"],   .legend-item[data-type="series"]   { --type-accent: var(--t-series); }
+.movie[data-type="animated"], .legend-item[data-type="animated"] { --type-accent: var(--t-animated); }
+.movie[data-type="special"],  .legend-item[data-type="special"]  { --type-accent: var(--t-special); }
+.movie[data-type="short"],    .legend-item[data-type="short"]    { --type-accent: var(--t-short); }
+
+/* the card's left edge repeats the type colour for at-a-glance scanning */
+.movie { border-left-width: 9px; border-left-color: var(--type-accent); }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 22px 0 0;
+  font-family: var(--font-tall);
+  font-size: 0.92rem;
+  letter-spacing: 0.1em;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.movie-type {
+  font-family: var(--font-tall);
+  letter-spacing: 0.14em;
+  color: var(--ink);
+  opacity: 0.75;
+}
 
 /* ---------- responsive ---------- */
 

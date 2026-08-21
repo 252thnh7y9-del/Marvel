@@ -14,9 +14,24 @@
     { at: 25,  text: "Sidekick tier. Keep going, rookie." },
     { at: 50,  text: "Halfway. You're an Avenger now." },
     { at: 75,  text: "Endgame territory. Almost there." },
-    { at: 99,  text: "One movie left. Assemble!" },
+    { at: 99,  text: "One left. Assemble!" },
     { at: 100, text: "Completionist! You are Marvel's mightiest." }
   ];
+
+  /* Icons are drawn as strokes so they stay crisp at badge size. */
+  var ICON_SHAPES = {
+    film: '<path d="M6 3.5l14 8.5-14 8.5z"/>',
+    series: '<rect x="2.6" y="8.4" width="18.8" height="12" rx="1.6"/><path d="M7 2.6L12 7.4l5-4.8"/>',
+    animated: '<path d="M12 2.4l2.2 7.4 7.4 2.2-7.4 2.2-2.2 7.4-2.2-7.4L2.4 12l7.4-2.2z"/>',
+    special: '<path d="M12 2.4l3 6.2 6.8.9-4.9 4.7 1.2 6.8L12 17.8l-6.1 3.2 1.2-6.8-4.9-4.7 6.8-.9z"/>',
+    short: '<path d="M14 2.4L4.2 14.6h5.9l-1 7L19.8 9.4h-6z"/>'
+  };
+
+  function iconFor(type) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" ' +
+      'stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">' +
+      (ICON_SHAPES[type] || ICON_SHAPES.film) + '</svg>';
+  }
 
   var els = {
     phases: document.getElementById("phases"),
@@ -27,7 +42,8 @@
     meterLabel: document.getElementById("meter-label"),
     reset: document.getElementById("reset-btn"),
     toast: document.getElementById("toast"),
-    note: document.getElementById("ratings-note")
+    note: document.getElementById("ratings-note"),
+    legend: document.getElementById("legend")
   };
 
   /* ---------- storage (fails soft if unavailable) ---------- */
@@ -55,14 +71,19 @@
 
   /* ---------- helpers ---------- */
 
-  function idFor(movie) {
-    return movie.imdb || ("search:" + movie.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
+  function idFor(item) {
+    // `key` disambiguates entries that share one IMDb id, e.g. two seasons.
+    return item.key || item.imdb || ("search:" + item.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
   }
 
-  function imdbUrl(movie) {
-    return movie.imdb
-      ? "https://www.imdb.com/title/" + movie.imdb + "/"
-      : "https://www.imdb.com/find/?q=" + encodeURIComponent(movie.search || movie.title);
+  function imdbUrl(item) {
+    return item.imdb
+      ? "https://www.imdb.com/title/" + item.imdb + "/"
+      : "https://www.imdb.com/find/?q=" + encodeURIComponent(item.search || item.title);
+  }
+
+  function fullTitle(item) {
+    return item.season ? item.title + ": " + item.season : item.title;
   }
 
   function el(tag, className, text) {
@@ -72,9 +93,26 @@
     return node;
   }
 
+  function badge(type) {
+    var node = el("span", "type-badge");
+    node.innerHTML = iconFor(type);
+    node.title = TYPE_LABELS[type] || type;
+    return node;
+  }
+
+  /* ---------- legend ---------- */
+
+  Object.keys(TYPE_LABELS).forEach(function (type) {
+    var item = el("span", "legend-item");
+    item.dataset.type = type;
+    item.appendChild(badge(type));
+    item.appendChild(el("span", null, TYPE_LABELS[type]));
+    els.legend.appendChild(item);
+  });
+
   /* ---------- build the page ---------- */
 
-  var allMovies = [];
+  var allItems = [];
   var lastSaga = null;
 
   MCU.forEach(function (phase, phaseIndex) {
@@ -90,19 +128,18 @@
     var head = el("div", "phase-head");
     head.appendChild(el("h2", "phase-title", phase.phase));
     head.appendChild(el("span", "phase-tagline", phase.tagline));
-
-    var count = el("span", "phase-count", "0 / " + phase.movies.length);
-    head.appendChild(count);
+    head.appendChild(el("span", "phase-count", "0 / " + phase.movies.length));
     section.appendChild(head);
 
     var list = el("ul", "movie-grid");
 
-    phase.movies.forEach(function (movie, i) {
-      var id = idFor(movie);
-      allMovies.push(id);
+    phase.movies.forEach(function (item, i) {
+      var id = idFor(item);
+      allItems.push(id);
 
-      var item = el("li", "movie");
-      item.dataset.id = id;
+      var card = el("li", "movie");
+      card.dataset.id = id;
+      card.dataset.type = item.type;
 
       var label = el("label", "movie-label");
 
@@ -114,44 +151,52 @@
       label.appendChild(el("span", "box"));
 
       var body = el("div", "movie-body");
-      body.appendChild(el("p", "movie-index", "#" + (i + 1)));
-      body.appendChild(el("h3", "movie-title", movie.title));
+
+      var kicker = el("p", "movie-index");
+      kicker.appendChild(el("span", "movie-num", "#" + (i + 1)));
+      kicker.appendChild(badge(item.type));
+      kicker.appendChild(el("span", "movie-type", TYPE_LABELS[item.type] || item.type));
+      body.appendChild(kicker);
+
+      body.appendChild(el("h3", "movie-title", fullTitle(item)));
 
       var meta = el("div", "movie-meta");
-      meta.appendChild(el("span", "tag tag-year", movie.year));
+      meta.appendChild(el("span", "tag tag-year", item.year));
 
-      if (typeof movie.rating === "number") {
+      if (typeof item.rating === "number") {
         var rating = el("span", "tag tag-rating");
         rating.appendChild(el("span", "star", "★"));
-        rating.appendChild(el("span", null, movie.rating.toFixed(1)));
+        rating.appendChild(el("span", null, item.rating.toFixed(1)));
         rating.appendChild(el("span", "out", "/10"));
         rating.title = "IMDb audience rating";
         meta.appendChild(rating);
-      } else {
-        meta.appendChild(el("span", "tag tag-rating tag-tba", "Not yet rated"));
+      } else if (item.upcoming) {
+        meta.appendChild(el("span", "tag tag-rating tag-tba", "Not yet released"));
       }
+      // Released titles with no verified rating simply show no rating chip;
+      // the IMDb link carries the live number.
 
       body.appendChild(meta);
       label.appendChild(body);
-      item.appendChild(label);
+      card.appendChild(label);
 
-      // IMDb link lives outside the label so clicking it doesn't toggle the box.
+      // The IMDb link sits outside the label so clicking it doesn't tick the box.
       var link = el("a", "imdb-link", "IMDb ↗");
-      link.href = imdbUrl(movie);
+      link.href = imdbUrl(item);
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.setAttribute("aria-label", "View " + movie.title + " (" + movie.year + ") on IMDb");
+      link.setAttribute("aria-label", "View " + fullTitle(item) + " (" + item.year + ") on IMDb");
       meta.appendChild(link);
 
-      item.appendChild(el("span", "stamp", "WATCHED"));
-      list.appendChild(item);
+      card.appendChild(el("span", "stamp", "WATCHED"));
+      list.appendChild(card);
     });
 
     section.appendChild(list);
     els.phases.appendChild(section);
   });
 
-  els.total.textContent = String(allMovies.length);
+  els.total.textContent = String(allItems.length);
   els.note.textContent = RATINGS_SNAPSHOT + ". Ratings shift over time — tap through to IMDb for the live number.";
 
   /* ---------- state -> UI ---------- */
@@ -167,10 +212,10 @@
   function render() {
     var watched = 0;
 
-    document.querySelectorAll(".movie").forEach(function (item) {
-      var on = state[item.dataset.id] === true;
-      item.classList.toggle("is-watched", on);
-      item.querySelector("input").checked = on;
+    document.querySelectorAll(".movie").forEach(function (card) {
+      var on = state[card.dataset.id] === true;
+      card.classList.toggle("is-watched", on);
+      card.querySelector("input").checked = on;
       if (on) watched++;
     });
 
@@ -181,11 +226,11 @@
       section.classList.toggle("is-complete", done === phase.movies.length);
     });
 
-    var pct = allMovies.length ? Math.round((watched / allMovies.length) * 100) : 0;
+    var pct = allItems.length ? Math.round((watched / allItems.length) * 100) : 0;
     els.watched.textContent = String(watched);
     els.meterFill.style.width = pct + "%";
     els.meter.setAttribute("aria-valuenow", String(pct));
-    els.meter.setAttribute("aria-valuetext", watched + " of " + allMovies.length + " movies watched");
+    els.meter.setAttribute("aria-valuetext", watched + " of " + allItems.length + " titles watched");
     els.meterLabel.textContent = statusFor(pct) + "  •  " + pct + "%";
 
     applyFilter();
@@ -217,7 +262,7 @@
     var input = event.target;
     if (!input.matches('.movie-label input[type="checkbox"]')) return;
 
-    var wasComplete = allMovies.every(function (id) { return state[id] === true; });
+    var wasComplete = allItems.every(function (id) { return state[id] === true; });
 
     if (input.checked) {
       state[input.dataset.id] = true;
@@ -229,7 +274,7 @@
     saveState(state);
     render();
 
-    var nowComplete = allMovies.every(function (id) { return state[id] === true; });
+    var nowComplete = allItems.every(function (id) { return state[id] === true; });
     if (nowComplete && !wasComplete) toast("THE WHOLE SAGA. YOU DID IT!");
   });
 
@@ -239,7 +284,7 @@
       toast("Nothing to reset — your slate is clean.");
       return;
     }
-    if (!window.confirm("Clear all " + watched + " watched movies? This can't be undone.")) return;
+    if (!window.confirm("Clear all " + watched + " watched titles? This can't be undone.")) return;
     state = {};
     saveState(state);
     render();
@@ -251,11 +296,18 @@
   var filter = "all";
   var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
 
+  function matchesFilter(card) {
+    if (filter === "all") return true;
+    if (filter === "watched") return card.classList.contains("is-watched");
+    if (filter === "unwatched") return !card.classList.contains("is-watched");
+    if (filter === "films") return card.dataset.type === "film";
+    if (filter === "tv") return card.dataset.type !== "film";
+    return true;
+  }
+
   function applyFilter() {
-    document.querySelectorAll(".movie").forEach(function (item) {
-      var on = item.classList.contains("is-watched");
-      var hide = (filter === "watched" && !on) || (filter === "unwatched" && on);
-      item.classList.toggle("is-hidden", hide);
+    document.querySelectorAll(".movie").forEach(function (card) {
+      card.classList.toggle("is-hidden", !matchesFilter(card));
     });
 
     document.querySelectorAll(".phase").forEach(function (section) {
