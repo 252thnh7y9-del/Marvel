@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCU Watchlist — The Official Marvel Movie Checklist</title>
+<meta name="description" content="Check off every Marvel Cinematic Universe movie in release order, organized by phase. Your progress saves automatically.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Bebas+Neue&family=Archivo+Black&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23e62429'/><text y='78' x='50' font-size='80' text-anchor='middle' fill='%23fff' font-family='Impact,sans-serif'>M</text></svg>">
+</head>
+<body>
+
+<div class="halftone" aria-hidden="true"></div>
+<div class="rays" aria-hidden="true"></div>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="kicker"><span>No.&nbsp;616</span><span>All-New! All-Different!</span><span>Collector's Item</span></p>
+    <h1 class="logo">
+      <span class="logo-marvel">MARVEL</span>
+      <span class="logo-sub">WATCHLIST</span>
+    </h1>
+    <p class="blurb">Every movie in the Cinematic Universe — in order, by phase.<br>
+      <em>Check 'em off, True Believer. We'll remember for you.</em></p>
+
+    <div class="scoreboard panel">
+      <div class="score-main">
+        <div class="score-num"><span id="watched-count">0</span><span class="score-slash">/</span><span id="total-count">0</span></div>
+        <div class="score-label">Movies Watched</div>
+      </div>
+      <div class="score-bar-wrap">
+        <div class="meter" role="progressbar" aria-labelledby="meter-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter">
+          <div class="meter-fill" id="meter-fill"></div>
+          <div class="meter-shine" aria-hidden="true"></div>
+        </div>
+        <p class="score-status" id="meter-label">Origin story. Let's get moving.</p>
+      </div>
+      <div class="score-actions">
+        <button type="button" class="btn btn-ghost" id="reset-btn">Reset All</button>
+      </div>
+    </div>
+
+    <nav class="filters" aria-label="Filter movies">
+      <span class="filters-label">Show:</span>
+      <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" class="chip" data-filter="unwatched" aria-pressed="false">Unwatched</button>
+      <button type="button" class="chip" data-filter="watched" aria-pressed="false">Watched</button>
+    </nav>
+  </div>
+</header>
+
+<main id="phases" class="phases"></main>
+
+<footer class="colophon">
+  <p class="footer-burst">EXCELSIOR!</p>
+  <p id="ratings-note"></p>
+  <p>Progress is stored in your browser's local storage — no account, no server, no Skrulls.</p>
+  <p class="fine-print">A fan-made checklist. Marvel, MCU, and all film titles are trademarks of their respective owners. Not affiliated with Marvel Studios or IMDb.</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
