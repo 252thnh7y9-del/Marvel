@@ -18,6 +18,11 @@ Deployed by `.github/workflows/pages.yml` on every push to the default branch.
 The workflow publishes the repo root (minus `.git`, `.github`, and this README),
 so adding a page or asset needs no workflow change.
 
+**One-time setup:** in the repo's Settings -> Pages, set **Source** to
+**GitHub Actions**. A workflow's `GITHUB_TOKEN` cannot create the Pages site on
+its own, so the first deploy fails until this is switched on. Re-run the
+workflow afterwards and the site goes live.
+
 ## Running it
 
 Open `index.html` in a browser. That's it.

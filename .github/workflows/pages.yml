@@ -29,12 +29,11 @@ jobs:
       - name: Check out
         uses: actions/checkout@v4
 
+      # Requires Pages to be enabled once, by hand, with the source set to
+      # "GitHub Actions" (Settings -> Pages). The workflow token is not
+      # allowed to create the Pages site itself.
       - name: Configure Pages
         uses: actions/configure-pages@v5
-        with:
-          # Turns Pages on via the API if it isn't enabled yet, so the first
-          # run doesn't need anyone to visit repo settings.
-          enablement: true
 
       - name: Stage site files
         # Everything except repo plumbing and docs gets published, so new
