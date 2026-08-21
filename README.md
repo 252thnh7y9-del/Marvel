@@ -10,6 +10,14 @@ release order and grouped by phase (and saga).
 - Overall and per-phase progress counters, plus All / Watched / Unwatched filters.
 - Works offline once loaded; no build step, no dependencies, no server.
 
+## Live site
+
+<https://252thnh7y9-del.github.io/Marvel/>
+
+Deployed by `.github/workflows/pages.yml` on every push to the default branch.
+The workflow publishes the repo root (minus `.git`, `.github`, and this README),
+so adding a page or asset needs no workflow change.
+
 ## Running it
 
 Open `index.html` in a browser. That's it.

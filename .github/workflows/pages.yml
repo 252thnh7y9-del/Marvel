@@ -1,0 +1,59 @@
+name: Deploy to GitHub Pages
+
+# Publishes the static site whenever the default branch moves.
+# Add or change branch names here if the default branch is renamed.
+on:
+  push:
+    branches:
+      - claude/mcu-checklist-tracker-j5lw9r
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Let a running deploy finish rather than cancelling it mid-publish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          # Turns Pages on via the API if it isn't enabled yet, so the first
+          # run doesn't need anyone to visit repo settings.
+          enablement: true
+
+      - name: Stage site files
+        # Everything except repo plumbing and docs gets published, so new
+        # site files are picked up without editing this workflow.
+        run: |
+          mkdir -p _site
+          tar -cf - \
+            --exclude=./.git \
+            --exclude=./.github \
+            --exclude=./_site \
+            --exclude=./README.md \
+            . | tar -xf - -C _site
+          ls -la _site
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
